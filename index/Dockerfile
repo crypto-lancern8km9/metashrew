@@ -13,7 +13,7 @@ COPY ./Cargo.lock Cargo.lock
 COPY ./internal internal
 COPY ./contrib contrib
 COPY ./build.rs build.rs
-RUN bash -c 'source ~/.bashrc; cargo build'
+RUN bash -c 'source ~/.bashrc; cargo build --release'
 RUN bash -c 'ulimit -n $(ulimit -n -H)'
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 CMD ["bash", "/docker-entrypoint.sh"]
