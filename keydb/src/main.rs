@@ -82,8 +82,11 @@ impl MetashrewKeyDBSync {
                     url
                 }
                 None => {
-                  println!("no auth URL: {:?}", Url::parse(self.args.daemon_rpc_url.as_str()).unwrap());
-                  Url::parse(self.args.daemon_rpc_url.as_str()).unwrap()
+                    println!(
+                        "no auth URL: {:?}",
+                        Url::parse(self.args.daemon_rpc_url.as_str()).unwrap()
+                    );
+                    Url::parse(self.args.daemon_rpc_url.as_str()).unwrap()
                 }
             })
             .header("Content-Type", "application/json")
@@ -165,7 +168,12 @@ impl MetashrewKeyDBSync {
             )?)
             .await?;
 
-        Ok(response.json::<BlockCountResponse>().await?.result.ok_or("").map_err(|_| anyhow!("missing result from JSON-RPC response"))?)
+        Ok(response
+            .json::<BlockCountResponse>()
+            .await?
+            .result
+            .ok_or("")
+            .map_err(|_| anyhow!("missing result from JSON-RPC response"))?)
     }
 
     pub async fn poll_connection(&self) -> redis::Connection {
@@ -210,7 +218,12 @@ impl MetashrewKeyDBSync {
                 }),
             )?)
             .await?;
-        let tip = response.json::<BlockCountResponse>().await?.result.ok_or("").map_err(|_| anyhow!("missing result from JSON-RPC response"))?;
+        let tip = response
+            .json::<BlockCountResponse>()
+            .await?
+            .result
+            .ok_or("")
+            .map_err(|_| anyhow!("missing result from JSON-RPC response"))?;
         if best >= tip - std::cmp::min(6, tip) {
             loop {
                 if best == 0 {
@@ -280,7 +293,12 @@ impl MetashrewKeyDBSync {
                 }),
             )?)
             .await?;
-        let blockhash = response.json::<JsonRpcResponse>().await?.result.ok_or("").map_err(|_| anyhow!("missing result from JSON-RPC response"))?;
+        let blockhash = response
+            .json::<JsonRpcResponse>()
+            .await?
+            .result
+            .ok_or("")
+            .map_err(|_| anyhow!("missing result from JSON-RPC response"))?;
         Ok(hex::decode(&blockhash)?)
     }
     fn put_once(&self, k: &Vec<u8>, v: &Vec<u8>) -> Result<()> {
@@ -345,7 +363,9 @@ impl MetashrewKeyDBSync {
             .await?
             .json::<JsonRpcResponse>()
             .await?
-            .result.ok_or("").map_err(|e| anyhow!("missing result from JSON-RPC response"))?,
+            .result
+            .ok_or("")
+            .map_err(|e| anyhow!("missing result from JSON-RPC response"))?,
         )?)
     }
     async fn run(&mut self) -> Result<()> {

@@ -1,8 +1,8 @@
 use anyhow::Result;
+use log::{debug, info};
 use metashrew_runtime::{BatchLike, KeyValueStoreLike};
 use redis::Commands;
 use std::sync::{Arc, Mutex};
-use log::{info, debug};
 
 const TIP_HEIGHT_KEY: &'static str = "/__INTERNAL/tip-height";
 
@@ -142,8 +142,12 @@ impl KeyValueStoreLike for RedisRuntimeAdapter {
         loop {
             {
                 match batch.0.query::<()>(&mut self.1.lock().unwrap()) {
-                  Ok(_) => { return Ok(()); }
-                  Err(e) => { debug!("{:?}", e); }
+                    Ok(_) => {
+                        return Ok(());
+                    }
+                    Err(e) => {
+                        debug!("{:?}", e);
+                    }
                 }
             }
             self.reset_connection();
@@ -152,9 +156,16 @@ impl KeyValueStoreLike for RedisRuntimeAdapter {
     fn get<K: AsRef<[u8]>>(&mut self, key: K) -> Result<Option<Vec<u8>>, Self::Error> {
         loop {
             {
-                match self.1.lock().unwrap().get::<Vec<Vec<u8>>, Option<Vec<u8>>>(to_redis_args(key.as_ref())) {
-                  Ok(v) => { return Ok(v) }
-                  Err(e) => { debug!("{:?}", e); }
+                match self
+                    .1
+                    .lock()
+                    .unwrap()
+                    .get::<Vec<Vec<u8>>, Option<Vec<u8>>>(to_redis_args(key.as_ref()))
+                {
+                    Ok(v) => return Ok(v),
+                    Err(e) => {
+                        debug!("{:?}", e);
+                    }
                 }
             }
             self.reset_connection();
@@ -163,12 +174,18 @@ impl KeyValueStoreLike for RedisRuntimeAdapter {
     fn delete<K: AsRef<[u8]>>(&mut self, key: K) -> Result<(), Self::Error> {
         loop {
             {
-                match self.1.lock()
+                match self
+                    .1
+                    .lock()
                     .unwrap()
                     .del::<Vec<Vec<u8>>, ()>(to_redis_args(key.as_ref()))
                 {
-                    Ok(_) => { return Ok(()); }
-                    Err(e) => { debug!("{:?}", e); }
+                    Ok(_) => {
+                        return Ok(());
+                    }
+                    Err(e) => {
+                        debug!("{:?}", e);
+                    }
                 }
             }
             self.reset_connection();
@@ -184,10 +201,13 @@ impl KeyValueStoreLike for RedisRuntimeAdapter {
                     .set::<Vec<Vec<u8>>, Vec<Vec<u8>>, ()>(
                         to_redis_key(key.as_ref()),
                         to_redis_args(value.as_ref()),
-                    )
-                {
-                    Ok(v) => { return Ok(()); }
-                    Err(e) => { debug!("{:?}", e); }
+                    ) {
+                    Ok(v) => {
+                        return Ok(());
+                    }
+                    Err(e) => {
+                        debug!("{:?}", e);
+                    }
                 }
             }
             self.reset_connection();
